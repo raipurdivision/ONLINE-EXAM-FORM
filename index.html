@@ -137,6 +137,53 @@ table.det td:nth-child(odd){background:#b5bcc7;color:#14284b}
 .dif .e{color:#1b7a46}.dif .m{color:#a86400}.dif .h{color:#b3261e}
 .dt{font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;margin-left:6px;color:#fff}
 .dt.E{background:#1b7a46}.dt.M{background:#a86400}.dt.H{background:#b3261e}
+/* ---- results dashboard ---- */
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tbox{overflow-x:auto;border:1px solid #9ea5b0;border-radius:5px;background:#eef0f3}
+table.rt{width:100%;border-collapse:collapse;font-size:13px;color:#1a2233}
+table.rt th,table.rt td{border:1px solid #c3c9d3;padding:6px 9px;text-align:left;white-space:nowrap}
+table.rt th{background:#14284b;color:#fff;cursor:pointer;user-select:none}
+table.rt tbody tr:nth-child(even){background:#e2e6ec}
+table.rt tbody tr.pick{cursor:pointer}table.rt tbody tr.pick:hover{background:#c3d5f2}
+@media print{.tbox{overflow:visible}table.rt th,table.rt td{white-space:normal;padding:3px 4px;font-size:9px}table.rt th{background:#eee;color:#000}}
+/* ---- mobile ---- */
+@media screen and (max-width:600px){
+body{font-size:14px;overflow-wrap:break-word}
+.wrap{padding:0 8px 40px}
+.masthead{padding:14px 8px 12px}
+.masthead [contenteditable=true]{min-width:0;padding:1px 4px}
+.h0{font-size:21px;letter-spacing:.03em}.h1{font-size:11px}.h2{font-size:20px}.h3{font-size:12px}
+#dateLine{font-size:13px}
+.card{margin-top:12px}.card>h3{padding:9px 12px;font-size:14px}.body{padding:12px 10px}
+.grid{grid-template-columns:1fr;gap:10px}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px;min-height:44px;min-width:0}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:0 0 auto}
+button{min-height:44px;padding:9px 12px}button.sm{min-height:38px}.clr{min-height:36px}
+.row>div,.row>div[style*="flex:0"]{flex:1 1 100%!important;min-width:0}
+.row>div>button{width:100%;white-space:normal!important}
+.selbar{padding:8px}.selbar select,.selbar input[type=search]{flex:1 1 100%!important;width:100%!important;min-width:0!important}
+.selbar input[type=number]{width:70px}.selbar>span[style*="auto"]{margin-left:0!important}
+.qb{padding:10px}.qb .top{flex-wrap:wrap}.tp{max-width:180px;margin-left:0}
+.opt input:not([type=radio]){flex:1}
+.meta>div{flex:1;width:auto}
+.bar{margin-top:12px}.bar>button{width:100%}.bar>span:empty{display:none}
+.tabs{flex-wrap:nowrap}.tabs button{flex:1}
+.info{gap:8px}.info div{min-width:calc(50% - 4px)}
+.sticky{padding:8px 10px;gap:6px}.sticky .who{flex-basis:100%}.timer{font-size:20px}
+.q{padding:12px 8px}.ch{padding:11px 10px}.ch>span{min-width:0}
+.score{padding:16px 8px}.score .big{font-size:34px}.stats{grid-template-columns:1fr 1fr}
+table.det,table.det tbody{display:block;width:100%}
+table.det tr{display:grid;grid-template-columns:38% 62%}
+table.det td:nth-child(odd){width:auto}
+table.det td{min-width:0;overflow-wrap:anywhere}
+#dGroup{width:100%}
+.tbox{-webkit-overflow-scrolling:touch}
+table.rt{font-size:12px}table.rt th,table.rt td{padding:7px 7px}
+#dTbl{max-height:70vh;overflow:auto}
+#dTbl table.rt thead th{position:sticky;top:0;z-index:2}
+#dTbl table.rt td:nth-child(3){position:sticky;left:0;background:#fff;max-width:130px;white-space:normal;font-weight:600;z-index:1}
+#dTbl table.rt thead th:nth-child(3){left:0;z-index:3}
+}
 </style>
 </head>
 <body>
@@ -232,6 +279,62 @@ table.det td:nth-child(odd){background:#b5bcc7;color:#14284b}
           <div id="cmsg" style="color:var(--green);font-weight:600"></div>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS DASHBOARD ============ -->
+<section id="dash" class="hide">
+  <div class="card noprint">
+    <h3>Load results</h3>
+    <div class="body">
+      <div class="row">
+        <div style="flex:0 0 auto"><button id="dLoad" onclick="loadResults()">Load from Google Sheet</button></div>
+        <div style="flex:0 0 auto"><button class="sec" onclick="$('dCsv').click()">Open CSV file</button><input type="file" id="dCsv" accept=".csv,text/csv" class="hide" onchange="loadCsv(this)"></div>
+      </div>
+      <div class="err" id="dMsg"></div>
+    </div>
+  </div>
+  <div class="card noprint">
+    <h3>Query / filter</h3>
+    <div class="body">
+      <div class="grid">
+        <div><label for="fQ">Search (name, PF no, mobile…)</label><input type="search" id="fQ" oninput="dFilter()"></div>
+        <div><label for="fSubject">Subject</label><select id="fSubject" onchange="dFilter()"></select></div>
+        <div><label for="fHq">HQ</label><select id="fHq" onchange="dFilter()"></select></div>
+        <div><label for="fDesg">Designation</label><select id="fDesg" onchange="dFilter()"></select></div>
+        <div><label for="fResult">Result</label><select id="fResult" onchange="dFilter()"><option value="">All</option><option>PASS</option><option>FAIL</option></select></div>
+        <div><label for="fFrom">Exam date from</label><input type="date" id="fFrom" onchange="dFilter()"></div>
+        <div><label for="fTo">Exam date to</label><input type="date" id="fTo" onchange="dFilter()"></div>
+        <div><label for="fMin">Percent from</label><input type="number" id="fMin" oninput="dFilter()"></div>
+        <div><label for="fMax">Percent to</label><input type="number" id="fMax" oninput="dFilter()"></div>
+      </div>
+      <div class="bar">
+        <label class="chk"><input type="checkbox" id="fLatest" onchange="dFilter()"> Only the latest attempt of each candidate per subject</label>
+        <button class="sec sm" onclick="dReset()">Clear all filters</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Summary</h3>
+    <div class="body">
+      <div id="dNote" style="font-size:12px;margin-bottom:8px"></div>
+      <div class="info" id="dStats"></div>
+      <div class="noprint">
+        <div style="max-width:260px;margin-bottom:8px"><label for="dGroup">Summary by</label><select id="dGroup" onchange="dRender()"><option value="hq">HQ</option><option value="subject">Subject</option><option value="desg">Designation</option><option value="examDate">Exam date</option></select></div>
+        <div class="tbox" id="dSum"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Results</h3>
+    <div class="body">
+      <div class="row noprint" style="margin-bottom:10px">
+        <div style="flex:0 0 auto"><button class="sec sm" onclick="dExport()">Download filtered CSV</button></div>
+        <div style="flex:0 0 auto"><button class="sec sm" onclick="window.print()">Print / Save as PDF</button></div>
+      </div>
+      <div class="tbox" id="dTbl"></div>
+      <div class="pager noprint" id="dPager"></div>
     </div>
   </div>
 </section>
@@ -481,6 +584,110 @@ function submitExam(auto){
   window.scrollTo(0,0);
 }
 
+/* ---------- results dashboard ---------- */
+const DCOL=[['date','Submitted',['date','timestamp','datetime']],['name','Name',['name']],['pf','PF No',['pfno','pf','pfnumber']],['desg','Designation',['designation','desg']],['hq','HQ',['hq','lobby']],['mobile','Mobile',['mobileno','mobile']],['subject','Subject',['subject']],['exam','Exam',['exam']],['examDate','Exam date',['examdate','dateofexam']],['questions','Qs',['questions']],['correct','Correct',['correct']],['wrong','Wrong',['wrong']],['unattempted','Unattempted',['unattempted']],['score','Score',['score']],['total','Total',['total']],['percent','%',['percent','percentage']],['result','Result',['result']],['timeTaken','Time taken',['timetaken']]];
+const DNUM=['questions','correct','wrong','unattempted','score','total','percent'], DPS=50;
+let DALL=[],DVIEW=[],DGRP=[],dPage=0,dSort={k:'',d:1},dAll=false;
+/* day-month-year (as sent by the exam page) or year-month-day -> yyyy-mm-dd */
+function isoDate(v){const s=String(v||'').trim();let m=/^(\d{4})-(\d\d?)-(\d\d?)/.exec(s),y,mo,d;
+  if(m)[,y,mo,d]=m;else{m=/^(\d\d?)[-\/.](\d\d?)[-\/.](\d{4})/.exec(s);if(!m)return'';[,d,mo,y]=m}
+  return +mo>=1&&+mo<=12&&+d>=1&&+d<=31?y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''}
+function timeKey(v){const day=isoDate(v),m=/(\d\d?):(\d\d)(?::(\d\d))?\s*([ap]\.?m\.?)?/i.exec(v||'');if(!day)return'';if(!m)return day;
+  let h=+m[1];if(m[4])h=h%12+(/p/i.test(m[4])?12:0);return day+' '+String(h).padStart(2,'0')+m[2]+(m[3]||'00')}
+const numVal=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isNaN(n)?null:n};
+function setRows(table){
+  const norm=h=>String(h).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const hi=table.findIndex(r=>{const h=r.map(norm);return h.includes('name')&&(h.includes('result')||h.includes('score'))});
+  if(hi<0)throw new Error('Heading row not found. The results sheet needs headings such as NAME, PF NO, HQ, score, percent, result.');
+  const head=table[hi].map(norm),ix=DCOL.map(c=>head.findIndex(h=>c[2].includes(h)));
+  DALL=table.slice(hi+1).filter(r=>r.some(v=>String(v).trim())).map((r,n)=>{const o={n};
+    DCOL.forEach((c,i)=>o[c[0]]=ix[i]<0?'':String(r[ix[i]]??'').trim());
+    ['desg','hq','subject','result'].forEach(k=>o[k]=o[k].toUpperCase().replace(/\s+/g,' '));
+    o.iso=isoDate(o.examDate)||isoDate(o.date);o.at=timeKey(o.date);return o});
+  const miss=DCOL.filter((c,i)=>ix[i]<0).map(c=>c[1]);
+  [['fSubject','subject'],['fHq','hq'],['fDesg','desg']].forEach(([id,k])=>{const old=$(id).value,v=[...new Set(DALL.map(r=>r[k]).filter(Boolean))].sort();
+    $(id).innerHTML='<option value="">All</option>'+v.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=v.includes(old)?old:''});
+  dMsg(DALL.length+' result(s) loaded.'+(miss.length?' Columns not found: '+miss.join(', ')+'.':''),!miss.length);
+  dFilter();
+}
+function dMsg(t,ok){$('dMsg').textContent=t;$('dMsg').style.color=ok?'#1b7a46':''}
+async function loadResults(){
+  const url=$('sheetUrl').value.trim()||DEFAULT_URL;
+  /* asked only the first time, then remembered in this browser */
+  let key='';try{key=localStorage.getItem('examResultKey')||''}catch(e){}
+  if(!key)key=(prompt('Enter the examiner key (asked only once on this computer):')||'').trim();
+  if(!key)return dMsg('Examiner key is needed to load results from Google Sheet.');
+  $('dLoad').disabled=true;dMsg('Loading…',true);
+  try{
+    let j;
+    try{const r=await fetch(url+(url.includes('?')?'&':'?')+'action=examResults&key='+encodeURIComponent(key),{cache:'no-store'});j=await r.json()}
+    catch(e){throw new Error('Could not read from Google Sheet. Check the internet connection, and that the results code is added to Apps Script and deployed as a new version (access: Anyone).')}
+    if(j&&j.error==='Wrong examiner key.'){try{localStorage.removeItem('examResultKey')}catch(e){}}
+    if(!j||!j.ok||!Array.isArray(j.rows))throw new Error((j&&j.error)||'The Apps Script did not return exam results. Add the results code and deploy a new version.');
+    try{localStorage.setItem('examResultKey',key)}catch(e){}
+    setRows(j.rows);
+  }catch(e){dMsg(e.message)}
+  $('dLoad').disabled=false;
+}
+function parseCsv(t){const R=[];let r=[],v='',q=false;t=t.replace(/^﻿/,'');
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c==='"')q=true;else if(c===','){r.push(v);v=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(v);R.push(r);r=[];v=''}else v+=c}
+  if(v||r.length){r.push(v);R.push(r)}return R}
+function loadCsv(inp){const f=inp.files[0];inp.value='';if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{setRows(parseCsv(r.result))}catch(e){dMsg(e.message)}};r.readAsText(f)}
+function dFilter(){
+  const val=id=>$(id).value,words=val('fQ').toLowerCase().split(/\s+/).filter(Boolean),min=numVal(val('fMin')),max=numVal(val('fMax'));
+  let rows=DALL;
+  if($('fLatest').checked){const m=new Map();rows.forEach(r=>{const id=(r.pf||r.mobile||r.name).toUpperCase().replace(/\s/g,''),k=id+'|'+r.subject,o=m.get(k);if(!o||r.at>=o.at)m.set(k,r)});rows=[...m.values()].sort((a,b)=>a.n-b.n)}
+  DVIEW=rows.filter(r=>{
+    if([['fSubject','subject'],['fHq','hq'],['fDesg','desg'],['fResult','result']].some(([id,k])=>val(id)&&r[k]!==val(id)))return false;
+    if(val('fFrom')&&!(r.iso&&r.iso>=val('fFrom')))return false;
+    if(val('fTo')&&!(r.iso&&r.iso<=val('fTo')))return false;
+    const p=numVal(r.percent);
+    if(min!==null&&!(p!==null&&p>=min))return false;
+    if(max!==null&&!(p!==null&&p<=max))return false;
+    const all=DCOL.map(c=>r[c[0]]).join(' ').toLowerCase();
+    return words.every(w=>all.includes(w))});
+  dPage=0;dRender();
+}
+function dReset(){['fQ','fSubject','fHq','fDesg','fResult','fFrom','fTo','fMin','fMax'].forEach(id=>$(id).value='');$('fLatest').checked=false;dSort={k:'',d:1};dFilter()}
+function sums(rows){const pc=rows.map(r=>numVal(r.percent)).filter(v=>v!==null),pass=rows.filter(r=>r.result==='PASS').length,fail=rows.filter(r=>r.result==='FAIL').length;
+  return{n:rows.length,pass,fail,rate:pass+fail?(pass/(pass+fail)*100).toFixed(1)+'%':'-',avg:pc.length?(pc.reduce((a,b)=>a+b,0)/pc.length).toFixed(1)+'%':'-'}}
+function sorted(){const k=dSort.k;if(!k)return[...DVIEW].reverse();
+  const key=r=>k==='date'?r.at:k==='examDate'?isoDate(r.examDate):DNUM.includes(k)?numVal(r[k]):r[k];
+  return[...DVIEW].sort((a,b)=>{const x=key(a),y=key(b);return(typeof x==='number'||typeof y==='number'?(x??-1e9)-(y??-1e9):String(x).localeCompare(String(y),undefined,{numeric:true}))*dSort.d})}
+function dBy(k){dSort={k,d:dSort.k===k?-dSort.d:1};dPage=0;dRender()}
+function dDrill(i){const g=$('dGroup').value,v=DGRP[i];if(!v)return;
+  if(g==='examDate'){const d=isoDate(v);if(!d)return;$('fFrom').value=$('fTo').value=d}
+  else $({hq:'fHq',subject:'fSubject',desg:'fDesg'}[g]).value=v;
+  dFilter()}
+function dGo(n){dPage+=n;dRender()}
+function dRender(){
+  const s=sums(DVIEW),people=new Set(DVIEW.map(r=>(r.pf||r.mobile||r.name).toUpperCase().replace(/\s/g,''))).size;
+  $('dStats').innerHTML=[[s.n,'Attempts'],[people,'Candidates'],[s.pass,'Pass'],[s.fail,'Fail'],[s.rate,'Pass rate'],[s.avg,'Average %']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+  const used=[['fQ','Search'],['fSubject','Subject'],['fHq','HQ'],['fDesg','Designation'],['fResult','Result'],['fFrom','From'],['fTo','To'],['fMin','Min %'],['fMax','Max %']].filter(x=>$(x[0]).value).map(x=>x[1]+': '+$(x[0]).value);
+  if($('fLatest').checked)used.push('Latest attempt only');
+  $('dNote').textContent='Filters – '+(used.join(' | ')||'none')+' ('+DVIEW.length+' of '+DALL.length+' shown)';
+  const g=$('dGroup').value,m=new Map();DVIEW.forEach(r=>{const k=r[g]||'';if(!m.has(k))m.set(k,[]);m.get(k).push(r)});
+  DGRP=[...m.keys()].sort((a,b)=>(g==='examDate'?isoDate(a).localeCompare(isoDate(b)):a.localeCompare(b)));
+  $('dSum').innerHTML=DGRP.length?`<table class="rt"><thead><tr><th>${$('dGroup').selectedOptions[0].text} (click a row to filter)</th><th>Attempts</th><th>Pass</th><th>Fail</th><th>Pass rate</th><th>Average %</th></tr></thead><tbody>${DGRP.map((k,i)=>{const x=sums(m.get(k));return`<tr class="pick" onclick="dDrill(${i})"><td>${esc(k||'(blank)')}</td><td>${x.n}</td><td>${x.pass}</td><td>${x.fail}</td><td>${x.rate}</td><td>${x.avg}</td></tr>`}).join('')}</tbody></table>`:'<div style="padding:10px">No data.</div>';
+  const all=sorted(),pages=Math.max(1,Math.ceil(all.length/DPS));dPage=Math.min(Math.max(dPage,0),pages-1);
+  const from=dAll?0:dPage*DPS,show=dAll?all:all.slice(from,from+DPS);
+  $('dTbl').innerHTML=show.length?`<table class="rt"><thead><tr><th>S.No</th>${DCOL.map(c=>`<th onclick="dBy('${c[0]}')">${c[1]}${dSort.k===c[0]?(dSort.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${show.map((r,i)=>`<tr><td>${from+i+1}</td>${DCOL.map(c=>`<td${c[0]==='result'?` class="${r.result==='PASS'?'pass':r.result==='FAIL'?'fail':''}" style="font-weight:700"`:''}>${esc(r[c[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>`:`<div style="padding:10px">${DALL.length?'No results match these filters.':'Load results to begin.'}</div>`;
+  $('dPager').innerHTML=pages>1?`<button class="sec sm" onclick="dGo(-1)" ${dPage?'':'disabled'}>‹ Previous</button><span>Page ${dPage+1} of ${pages}</span><button class="sec sm" onclick="dGo(1)" ${dPage<pages-1?'':'disabled'}>Next ›</button>`:'';
+}
+function dExport(){if(!DVIEW.length)return alert('No results to download.');
+  /* a leading = + - @ in typed text would run as a formula in Excel */
+  const cell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const csv='﻿'+[DCOL.map(c=>c[1]==='%'?'Percent':c[1]==='Qs'?'Questions':c[1]==='Submitted'?'Date':c[1]),...sorted().map(r=>DCOL.map(c=>r[c[0]]))].map(r=>r.map(cell).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='exam_results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function showTab(t){const d=t==='dash';$('dash').classList.toggle('hide',!d);$('examiner').classList.toggle('hide',d);
+  $('tabSetup').classList.toggle('sec',d);$('tabDash').classList.toggle('sec',!d);if(d)dRender()}
+window.addEventListener('beforeprint',()=>{if(!$('dash').classList.contains('hide')){dAll=true;dRender()}});
+window.addEventListener('afterprint',()=>{if(dAll){dAll=false;dRender()}});
+
 /* ---------- start ---------- */
 (async function init(){
   const m=location.hash.match(/^#e=(.+)/);
@@ -498,7 +705,7 @@ function submitExam(auto){
     fillSel($('defMarks'),MARKS,1);fillSel($('defNeg'),NEGS,0.25);
     $('subj').innerHTML=SUBJ.map(x=>`<option>${x}</option>`).join('');
     load();showDirty();$('subj').value=cur;$('soWrap').classList.toggle('hide',cur!=='OTHER');build();
-    $('modebar').textContent='Examiner section';
+    $('modebar').innerHTML='<div class="tabs"><button class="sm" id="tabSetup" onclick="showTab(\'setup\')">Examiner section</button><button class="sm sec" id="tabDash" onclick="showTab(\'dash\')">Results dashboard</button></div>';
     $('examiner').classList.remove('hide');
     showDate($('examDate').value);$('examDate').addEventListener('change',()=>showDate($('examDate').value));
     if(location.protocol==='file:')$('fileWarn').classList.remove('hide');
